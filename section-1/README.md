@@ -118,7 +118,7 @@ not written.
 Successful output columns:
 
 ```text
-membership_id,first_name,last_name,email,date_of_birth,mobile_no,above_18,source_file
+membership_id,first_name,last_name,email,date_of_birth,mobile_no,source_file
 ```
 
 Unsuccessful output columns:
@@ -144,7 +144,7 @@ It validates:
 - Exact column names and column order for successful and unsuccessful outputs.
 - Required fields for downstream consumption.
 - Successful application formats for `membership_id`, `date_of_birth`,
-  `mobile_no`, `email`, and `above_18`.
+  `mobile_no`, and `email`.
 - Empty result behavior: when a successful or unsuccessful result set has no
   rows, the corresponding CSV should not be written.
 

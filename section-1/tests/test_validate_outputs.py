@@ -60,7 +60,6 @@ def test_incorrect_column_order_fails_contract(tmp_path: Path) -> None:
             "email",
             "date_of_birth",
             "mobile_no",
-            "above_18",
             "source_file",
         ]
     )
@@ -77,7 +76,6 @@ def test_invalid_successful_values_fail_contract(tmp_path: Path) -> None:
             _successful_row(mobile_no="1234567"),
             _successful_row(email="jane.doe@example.biz"),
             _successful_row(date_of_birth="20000132"),
-            _successful_row(above_18="false"),
             _successful_row(membership_id="Doe_wrong"),
         ]
     ).select(_successful_columns())
@@ -88,7 +86,6 @@ def test_invalid_successful_values_fail_contract(tmp_path: Path) -> None:
     assert any("mobile_no failed eight_digits" in error for error in errors)
     assert any("email failed email_com_or_net" in error for error in errors)
     assert any("date_of_birth failed yyyymmdd" in error for error in errors)
-    assert any("above_18 failed true" in error for error in errors)
     assert any("membership_id failed last_name_sha256_birthdate" in error for error in errors)
 
 
@@ -143,7 +140,6 @@ def _successful_row(**overrides: str) -> dict[str, str]:
         "email": "jane.doe@example.com",
         "date_of_birth": "20000101",
         "mobile_no": "12345678",
-        "above_18": "true",
         "source_file": "unit.csv",
     }
     row.update(overrides)
@@ -163,7 +159,6 @@ def _successful_columns() -> list[str]:
         "email",
         "date_of_birth",
         "mobile_no",
-        "above_18",
         "source_file",
     ]
 

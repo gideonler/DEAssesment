@@ -94,7 +94,7 @@ def test_process_applications_splits_successful_and_unsuccessful_rows() -> None:
     assert successful_row["first_name"] == "Jane"
     assert successful_row["last_name"] == "Doe"
     assert successful_row["date_of_birth"] == "20000101"
-    assert successful_row["above_18"] is True
+    assert "above_18" not in successful.columns
     assert "missing_name" in unsuccessful_reasons
     assert "not_above_18" in unsuccessful_reasons
     assert "invalid_mobile_no" in unsuccessful_reasons
@@ -115,7 +115,6 @@ def test_write_outputs_uses_hive_style_date_partitions(tmp_path: Path) -> None:
             "email": ["jane.doe@emailprovider.com"],
             "date_of_birth": ["20000101"],
             "mobile_no": ["12345678"],
-            "above_18": [True],
             "source_file": ["unit.csv"],
         }
     )
