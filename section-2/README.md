@@ -6,16 +6,15 @@ containing one or more items.
 
 ## Database Design
 
-The schema is normalized into four core tables:
+The schema is normalized into 4 tables:
 
-- `members`: membership records from the Section 1 membership pipeline.
-- `items`: product catalogue records for items listed on the e-commerce website.
-- `sales_transactions`: one row per checkout event made by a member.
-- `transaction_items`: one row per item type bought within a transaction.
+- `members`: Membership records from the Section 1 members that were not filtered out.
+- `items`: Product catalogue records for items listed on the e-commerce website.
+- `sales_transactions`: Checkout events made by a member.
+- `transaction_items`: Items bought within a transaction.
 
-This design separates transaction headers from transaction line items. A member can
-make many purchases, and each purchase can contain one or more products without
-storing item lists as comma-separated text. This makes the database easier to
+A member can
+make many purchases, and each purchase can contain one or more products. This makes the database easier to
 query for member spending, item popularity, manufacturer performance, basket
 size, and time-based sales trends.
 
@@ -27,7 +26,7 @@ the latest Section 1 successful output partition. The CSV is loaded by
 `seed_data.sh` during database initialization.
 
 `transaction_items` stores `unit_price` and `unit_weight_kg` as transaction-time
-snapshots. This preserves historical reporting if the current item cost or weight
+snapshots, preserving historical reporting if the current item cost or weight
 changes later.
 
 Transaction totals are exposed through the `transaction_totals` view instead of
