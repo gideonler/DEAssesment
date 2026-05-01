@@ -1,0 +1,16 @@
+/testing
+.venv
+.venv-airflow
+.codex
+__pycache__/
+.pytest_cache/
+*.pyc
+.DS_Store
+section-1/*.log
+section-1/output/
+section-1/airflow/airflow.db
+section-1/airflow/airflow.cfg
+section-1/airflow/webserver_config.py
+section-1/airflow/logs/
+section-1/airflow/*.pid
+gunicorn.ctl
