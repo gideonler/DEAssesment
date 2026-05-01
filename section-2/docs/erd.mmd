@@ -1,0 +1,36 @@
+erDiagram
+    MEMBERS ||--o{ SALES_TRANSACTIONS : makes
+    SALES_TRANSACTIONS ||--|{ TRANSACTION_ITEMS : contains
+    ITEMS ||--o{ TRANSACTION_ITEMS : appears_in
+
+    MEMBERS {
+        text membership_id PK
+        text first_name
+        text last_name
+        text email UK
+        date date_of_birth
+        text mobile_no
+    }
+
+    ITEMS {
+        bigint item_id PK
+        text item_name
+        text manufacturer_name
+        text category
+        numeric cost
+        numeric weight_kg
+    }
+
+    SALES_TRANSACTIONS {
+        bigint transaction_id PK
+        text membership_id FK
+        timestamptz transaction_ts
+    }
+
+    TRANSACTION_ITEMS {
+        bigint transaction_id PK, FK
+        bigint item_id PK, FK
+        integer quantity
+        numeric unit_price
+        numeric unit_weight_kg
+    }
