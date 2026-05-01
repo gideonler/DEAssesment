@@ -154,7 +154,6 @@ def _successful_columns() -> list[str]:
         "email",
         "date_of_birth",
         "mobile_no",
-        "above_18",
         "source_file",
     ]
 
