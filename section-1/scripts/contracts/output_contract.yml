@@ -1,0 +1,50 @@
+version: 1
+description: Section 1 membership application output data contract, to validate schema of file coming in
+
+datasets:
+  successful:
+    path_template: "{output_dir}/successful/datestr={partition_date}/applications.csv"
+    required_when_empty: false
+    columns:
+      - membership_id
+      - first_name
+      - last_name
+      - email
+      - date_of_birth
+      - mobile_no
+      - above_18
+      - source_file
+    required_fields:
+      - membership_id
+      - first_name
+      - last_name
+      - email
+      - date_of_birth
+      - mobile_no
+      - above_18
+      - source_file
+    rules:
+      date_of_birth: yyyymmdd
+      mobile_no: eight_digits
+      email: email_com_or_net
+      above_18: "true"
+      membership_id: last_name_sha256_birthdate
+
+  unsuccessful:
+    path_template: "{output_dir}/unsuccessful/datestr={partition_date}/applications.csv"
+    required_when_empty: false
+    columns:
+      - name
+      - first_name
+      - last_name
+      - email
+      - raw_date_of_birth
+      - date_of_birth
+      - mobile_no
+      - above_18
+      - membership_id
+      - failure_reasons
+      - source_file
+    required_fields:
+      - failure_reasons
+      - source_file

@@ -1,0 +1,4 @@
+# Optional dependency for running the Section 1 Airflow DAG.
+# Use Python 3.10, 3.11, or 3.12. Python 3.12 is recommended.
+# Install with the official Airflow constraints file as shown in the README.
+apache-airflow==2.11.2; python_version >= "3.10" and python_version < "3.13"
