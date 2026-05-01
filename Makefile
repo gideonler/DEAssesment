@@ -1,4 +1,6 @@
-.PHONY: help airflow-setup airflow-install airflow-init airflow-start airflow-webserver airflow-scheduler
+.PHONY: help \
+	airflow-setup airflow-install airflow-init airflow-start \
+	sales-db-test sales-db-stop sales-db-wait
 
 REPO_ROOT := $(CURDIR)
 PYTHON ?= python3.12
@@ -8,6 +10,12 @@ AIRFLOW_BIN := $(REPO_ROOT)/.venv-airflow/bin/airflow
 AIRFLOW_PYTHON := $(REPO_ROOT)/.venv-airflow/bin/python
 AIRFLOW_ADMIN_USERNAME ?= admin
 AIRFLOW_ADMIN_PASSWORD ?= admin
+
+SALES_DB_IMAGE ?= de-assessment-section-2-db
+SALES_DB_CONTAINER ?= section-2-postgres
+SALES_DB_NAME ?= ecommerce_sales
+SALES_DB_USER ?= ecommerce_user
+SALES_DB_PORT ?= 5432
 
 AIRFLOW_ENV := \
 	PATH=$(REPO_ROOT)/.venv-airflow/bin:$(PATH) \
@@ -22,11 +30,16 @@ AIRFLOW_ENV := \
 
 help:
 	@echo "Available commands:"
+	@echo ""
+	@echo "Section 1 - Airflow membership pipeline"
 	@echo "  make airflow-setup      Create the Airflow venv, install dependencies, and initialize Airflow"
 	@echo "  make airflow-start      Start the local Airflow webserver and scheduler"
-	@echo "  make airflow-webserver  Start only the local Airflow webserver on port 8080"
-	@echo "  make airflow-scheduler  Start only the Airflow scheduler"
+	@echo ""
+	@echo "Section 2 - PostgreSQL sales database"
+	@echo "  make sales-db-test      Rebuild, start, smoke test, and run analyst queries"
+	@echo "  make sales-db-stop      Stop and remove the sales database container"
 
+# Section 1 commands
 airflow-setup: airflow-install airflow-init
 
 airflow-install:
@@ -57,8 +70,27 @@ airflow-start:
 	echo "Airflow scheduler starting in the foreground. Press Ctrl+C to stop it."; \
 	$(AIRFLOW_ENV) $(AIRFLOW_BIN) scheduler
 
-airflow-webserver:
-	$(AIRFLOW_ENV) $(AIRFLOW_BIN) webserver --debug --port 8080
+# Section 2 commands
+sales-db-test:
+	@docker rm -f $(SALES_DB_CONTAINER) >/dev/null 2>&1 || true
+	docker build -f section-2/Dockerfile -t $(SALES_DB_IMAGE) .
+	docker run --name $(SALES_DB_CONTAINER) -p $(SALES_DB_PORT):5432 -d $(SALES_DB_IMAGE)
+	@$(MAKE) --no-print-directory sales-db-wait
+	docker exec -i $(SALES_DB_CONTAINER) psql -U $(SALES_DB_USER) -d $(SALES_DB_NAME) -c "SELECT 'members' AS table_name, COUNT(*) FROM members UNION ALL SELECT 'items', COUNT(*) FROM items UNION ALL SELECT 'sales_transactions', COUNT(*) FROM sales_transactions UNION ALL SELECT 'transaction_items', COUNT(*) FROM transaction_items ORDER BY table_name;"
+	docker exec -i $(SALES_DB_CONTAINER) psql -U $(SALES_DB_USER) -d $(SALES_DB_NAME) < section-2/sql/analyst_queries.sql
 
-airflow-scheduler:
-	$(AIRFLOW_ENV) $(AIRFLOW_BIN) scheduler
+sales-db-stop:
+	@docker rm -f $(SALES_DB_CONTAINER) >/dev/null 2>&1 || true
+	@echo "Sales PostgreSQL container stopped."
+
+sales-db-wait:
+	@echo "Waiting for sales PostgreSQL database to finish initialization..."
+	@for attempt in $$(seq 1 60); do \
+		if docker exec $(SALES_DB_CONTAINER) psql -U $(SALES_DB_USER) -d $(SALES_DB_NAME) -At -c "SELECT COUNT(*) FROM transaction_items;" >/dev/null 2>&1; then \
+			exit 0; \
+		fi; \
+		sleep 1; \
+	done; \
+	docker logs $(SALES_DB_CONTAINER); \
+	echo "Sales PostgreSQL database did not become ready in time." >&2; \
+	exit 1
