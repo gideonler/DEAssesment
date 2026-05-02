@@ -8,7 +8,9 @@ processes, stores, curates, analyzes, and purges the data within the required
 
 ## Architecture Diagram
 
-The system architecture diagram is available at:
+![Section 3 system design](image/Section3_SystemDesign.drawio.svg)
+
+The draw.io diagram is available at:
 
 ```text
 section-3/Section3_SystemDesign.drawio
