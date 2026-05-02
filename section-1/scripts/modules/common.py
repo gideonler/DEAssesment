@@ -1,6 +1,4 @@
-"""Common utilitiy script
-
-This file for shared constants and helpers for scripts in section-1"""
+"""Shared constants and helper functions for Section 1 scripts."""
 
 from __future__ import annotations
 
@@ -24,15 +22,18 @@ def parse_partition_date(value: str) -> str:
 
 
 def is_valid_email(value: object) -> bool:
+    """Validate email addresses accepted by the membership application rules."""
     email = str(value or "").strip().lower()
     return EMAIL_PATTERN.fullmatch(email) is not None
 
 
 def is_valid_mobile(value: object) -> bool:
+    """Validate Singapore-style 8-digit mobile numbers from the source files."""
     mobile_no = str(value or "").strip()
     return MOBILE_PATTERN.fullmatch(mobile_no) is not None
 
 
 def create_membership_id(last_name: str, birthday_yyyymmdd: str) -> str:
+    """Create a deterministic membership ID from last name and birth date."""
     digest = hashlib.sha256(birthday_yyyymmdd.encode("utf-8")).hexdigest()[:5]
     return f"{last_name}_{digest}"

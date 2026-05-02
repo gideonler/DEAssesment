@@ -24,7 +24,7 @@ from modules.common import (
 
 logger = logging.getLogger(__name__)
 
-#Data requirements 
+# Business rule constants used by both row validation and output formatting.
 REFERENCE_DATE = date(2022, 1, 1)
 ADULT_AGE = date(REFERENCE_DATE.year - 18, REFERENCE_DATE.month, REFERENCE_DATE.day)
 OUTPUT_FILE_NAME = "applications.csv"
@@ -51,6 +51,7 @@ def parse_birth_date(value: object) -> date | None:
 
 
 def format_birth_date(birth_date: date | None) -> str:
+    """Format parsed birth dates for the downstream output contract."""
     if birth_date is None:
         return ""
     return birth_date.strftime("%Y%m%d")
@@ -62,6 +63,7 @@ def is_above_18(birth_date: date | None) -> bool:
 
 
 def split_name(value: object) -> tuple[str, str]:
+    """Split full names into first and last name fields for the output schema."""
     name = " ".join(str(value or "").strip().split())
     if not name:
         return "", ""
@@ -74,12 +76,14 @@ def split_name(value: object) -> tuple[str, str]:
 
 
 def load_application_files(input_dir: Path) -> pl.DataFrame:
+    """Load every source CSV file and preserve the source file for traceability."""
     csv_files = sorted(input_dir.glob("*.csv"))
     if not csv_files:
         raise FileNotFoundError(f"No CSV files found in {input_dir}")
 
     frames: list[pl.DataFrame] = []
     for csv_file in csv_files:
+        # Read required fields as strings so leading zeroes and raw bad values are preserved.
         frame = pl.read_csv(
             csv_file,
             infer_schema_length=0,
@@ -98,6 +102,7 @@ def load_application_files(input_dir: Path) -> pl.DataFrame:
 
 
 def process_applications(applications: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """Apply row-level validation and split results into output datasets."""
     processed_rows = [_process_row(row) for row in applications.iter_rows(named=True)]
     processed = pl.DataFrame(processed_rows)
 
@@ -108,6 +113,7 @@ def process_applications(applications: pl.DataFrame) -> tuple[pl.DataFrame, pl.D
 
 
 def _process_row(row: dict[str, object]) -> dict[str, object]:
+    """Normalize one source row and collect every validation failure found."""
     name = str(row.get("name", "") or "").strip()
     raw_birth_date = str(row.get("date_of_birth", "") or "").strip()
     birth_date = parse_birth_date(raw_birth_date)
@@ -180,6 +186,7 @@ def write_outputs(
     output_dir: Path,
     partition_date: str,
 ) -> tuple[Path | None, Path | None]:
+    """Write partitioned output files and return paths for files that were created."""
     successful_dir = output_dir / "successful" / f"datestr={partition_date}"
     unsuccessful_dir = output_dir / "unsuccessful" / f"datestr={partition_date}"
     successful_dir.mkdir(parents=True, exist_ok=True)
@@ -200,6 +207,7 @@ def write_outputs(
 
 
 def _write_csv_if_not_empty(frame: pl.DataFrame, output_path: Path) -> Path | None:
+    """Skip empty result files so downstream readers do not see header-only CSVs."""
     if frame.is_empty():
         if output_path.exists():
             output_path.unlink()
@@ -210,6 +218,7 @@ def _write_csv_if_not_empty(frame: pl.DataFrame, output_path: Path) -> Path | No
 
 
 def _remove_legacy_output_files(output_dir: Path) -> None:
+    """Remove old file names so each partition has a single canonical output."""
     for file_name in LEGACY_OUTPUT_FILE_NAMES:
         legacy_path = output_dir / file_name
         if legacy_path.exists():

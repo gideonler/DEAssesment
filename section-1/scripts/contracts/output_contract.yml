@@ -1,5 +1,5 @@
 version: 1
-description: Section 1 membership application output data contract, to validate schema of file coming in
+description: Section 1 membership application output data contract for validating generated CSV schemas and values.
 
 datasets:
   successful:

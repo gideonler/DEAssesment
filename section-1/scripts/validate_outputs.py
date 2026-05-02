@@ -1,7 +1,4 @@
-"""Validate Section 1 output with data contract
-
-Validate Section 1 output files against the data contract,
-to ensure that the schema and data are correct"""
+"""Validate Section 1 outputs against the YAML data contract."""
 
 from __future__ import annotations
 
@@ -26,6 +23,7 @@ logger = logging.getLogger(__name__)
 
 
 def load_contract(contract_path: Path) -> dict[str, Any]:
+    """Load the output contract and verify that it has the expected root shape."""
     with contract_path.open("r", encoding="utf-8") as contract_file:
         contract = yaml.safe_load(contract_file)
 
@@ -36,6 +34,7 @@ def load_contract(contract_path: Path) -> dict[str, Any]:
 
 
 def validate_outputs(contract_path: Path, output_dir: Path, partition_date: str) -> list[str]:
+    """Validate all datasets defined by the contract for one partition date."""
     contract = load_contract(contract_path)
     errors: list[str] = []
 
@@ -54,7 +53,9 @@ def validate_dataset(
     dataset_contract: dict[str, Any],
     output_path: Path,
 ) -> list[str]:
+    """Validate one output CSV against its schema, required fields, and rules."""
     if not output_path.exists():
+        # Missing files are allowed because the pipeline will remove empty result sets
         logger.info("%s output is not present; treating it as an empty result set.", dataset_name)
         return []
 
@@ -63,7 +64,7 @@ def validate_dataset(
 
     try:
         frame = pl.read_csv(output_path, infer_schema_length=0)
-    except Exception as error:  # pragma: no cover - defensive file parsing guard
+    except Exception as error:  
         return [f"{dataset_name}: could not read {output_path}: {error}"]
 
     errors: list[str] = []
@@ -89,6 +90,7 @@ def validate_required_fields(
     frame: pl.DataFrame,
     dataset_contract: dict[str, Any],
 ) -> list[str]:
+    """Check contract-required fields for blank string values."""
     errors: list[str] = []
     for column in dataset_contract.get("required_fields", []):
         invalid_count = frame.filter(pl.col(column).str.strip_chars() == "").height
@@ -99,6 +101,7 @@ def validate_required_fields(
 
 
 def validate_rules(dataset_name: str, frame: pl.DataFrame, rules: dict[str, str]) -> list[str]:
+    """Apply named contract rules row by row for precise error messages."""
     errors: list[str] = []
     for row_number, row in enumerate(frame.iter_rows(named=True), start=2):
         for column, rule_name in rules.items():
@@ -112,6 +115,7 @@ def validate_rules(dataset_name: str, frame: pl.DataFrame, rules: dict[str, str]
 
 
 def _passes_rule(rule_name: str, value: str, row: dict[str, Any]) -> bool:
+    """Dispatch a contract rule name to its concrete validation function."""
     if rule_name == "yyyymmdd":
         return _is_yyyymmdd(value)
     if rule_name == "eight_digits":
@@ -127,6 +131,7 @@ def _passes_rule(rule_name: str, value: str, row: dict[str, Any]) -> bool:
 
 
 def _is_yyyymmdd(value: str) -> bool:
+    """Return True when a value is a valid calendar date in YYYYMMDD format."""
     if len(value) != 8 or not value.isdigit():
         return False
     try:
@@ -137,6 +142,7 @@ def _is_yyyymmdd(value: str) -> bool:
 
 
 def _expected_membership_id(row: dict[str, Any]) -> str:
+    """Recompute the membership ID expected by the output contract."""
     last_name = str(row.get("last_name", "") or "")
     date_of_birth = str(row.get("date_of_birth", "") or "")
     return create_membership_id(last_name, date_of_birth)
