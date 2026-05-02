@@ -6,6 +6,7 @@ This repository contains the data engineering assessment submission.
 
 - [Section 1: Membership Application Pipeline](section-1/README.md)
 - [Section 2: Sales Transaction Database](section-2/README.md)
+- [Section 3: Image Processing System Design](section-3/README.md)
 
 ## Local Testing
 
