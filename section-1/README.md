@@ -9,7 +9,50 @@ applications, and writes consolidated successful and unsuccessful outputs.
 
 - Python
 - Polars
-- Apache Airflow 
+- Apache Airflow
+
+## Project Structure
+
+```text
+section-1/
+├── airflow/
+│   └── dags/
+│       └── membership_applications_dag.py
+├── output/
+│   ├── successful/
+│   └── unsuccessful/
+├── scripts/
+│   ├── contracts/
+│   │   └── output_contract.yml
+│   ├── modules/
+│   │   └── common.py
+│   ├── process_memberships.py
+│   └── validate_outputs.py
+├── tests/
+│   ├── test_process_memberships.py
+│   └── test_validate_outputs.py
+├── requirements.txt
+├── requirements-airflow.txt
+└── README.md
+```
+
+- `airflow/dags/membership_applications_dag.py`: Airflow DAG that orchestrates
+  the membership processing and output validation tasks.
+- `output/`: Generated pipeline output. Successful and unsuccessful
+  applications are written into partitioned `datestr=YYYYMMDD` folders.
+- `scripts/process_memberships.py`: Main ETL script that reads application CSVs,
+  standardizes fields, validates applications, generates membership IDs, and
+  writes successful/unsuccessful outputs.
+- `scripts/validate_outputs.py`: Validates generated outputs against the YAML
+  data contract.
+- `scripts/contracts/output_contract.yml`: Defines expected output paths,
+  columns, required fields, and format rules.
+- `scripts/modules/common.py`: Shared path and date helpers used by the Section
+  1 scripts.
+- `tests/`: Unit tests for the ETL and validation scripts.
+- `requirements.txt`: Python dependencies for running the ETL scripts and tests.
+- `requirements-airflow.txt`: Additional Airflow dependency reference for the
+  orchestration environment.
 
 ## Python Versions
 
@@ -202,7 +245,7 @@ DE_ASSESSMENT_PYTHON_BIN=python
 
 ### Test Airflow Locally
 
-From the root termianl, run the command to start airflow:
+From the root terminal, run the command to start Airflow:
 
 ```bash
 make airflow-setup

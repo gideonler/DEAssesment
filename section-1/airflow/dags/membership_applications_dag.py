@@ -31,6 +31,7 @@ with DAG(
     max_active_runs=1,
     tags=["section-1", "membership", "data-contract"],
 ) as dag:
+    # Each run writes to a hive partition based on Airflow execution date
     process_memberships = BashOperator(
         task_id="process_memberships",
         bash_command=(
